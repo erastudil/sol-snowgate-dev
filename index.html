@@ -1247,11 +1247,18 @@
       } else {
         if (state.mode === 'live') {
           state.candles = JSON.parse(JSON.stringify(BASELINE_CANDLES));
+          if (jupLivePrice && !isNaN(jupLivePrice)) {
+            const lastBar = state.candles[state.candles.length - 1];
+            lastBar.c = jupLivePrice;
+            lastBar.h = Math.max(lastBar.h, jupLivePrice);
+            lastBar.l = Math.min(lastBar.l, jupLivePrice);
+            usedProvider = 'Jupiter Price (baseline candles)';
+          }
           syncSlidersToCurrentBar();
           renderDashboard();
         }
         if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-sky-400';
-        if (statusEl) statusEl.textContent = '5Y Baseline (Live on sol.snowgate.dev)';
+        if (statusEl) statusEl.textContent = usedProvider ? `${usedProvider} (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})` : '5Y Baseline (Live on sol.snowgate.dev)';
         if (showNotification) showToast('Using embedded 5Y dataset (external REST active when hosted on sol.snowgate.dev).', 'info');
       }
     }
@@ -1449,7 +1456,7 @@
 
       document.getElementById('inputAccountEquity').addEventListener('input', () => renderDashboard());
 
-      document.getElementById('btnCopyTicket').addEventListener('click', () => {
+      document.getElementById('btnCopyTicket').addEventListener('click', async () => {
         const m = evaluateStrategies();
         const eq = state.accountEquity;
         const margin = (eq * 0.10).toFixed(2);
@@ -1465,17 +1472,22 @@
           `Hold Duration: 1 Candle (4 Hours from 4H UTC Close)`
         ].join('\n');
 
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = ticketText;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('Copied Jupiter 10x execution ticket to clipboard!', 'success');
-        } catch (err) {
-          showToast('Ticket ready in panel.', 'info');
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(ticketText); copied = true; } catch (err) {}
         }
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = ticketText;
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            ta.remove();
+          } catch (err) {}
+        }
+        if (copied) showToast('Copied Jupiter 10x execution ticket to clipboard!', 'success');
+        else showToast('Copy failed: select and copy the ticket manually.', 'warn');
       });
 
       const setFilterBtnStyle = (activeId) => {
