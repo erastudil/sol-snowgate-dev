@@ -5,12 +5,9 @@ Zero-scroll (`100vh`) live monitoring web app for the two zero-losing-year Jupit
 ## Quick Local Deployment to `sol.snowgate.dev` (30 Seconds)
 
 ### Option A: GitHub Pages (Pre-configured via `CNAME` + `.github/workflows/deploy.yml`)
-1. Unzip this folder and open a terminal inside it:
-   ```bash
-   ./deploy_sol_snowgate.sh
-   ```
-   *(Or on Windows PowerShell: `./deploy_sol_snowgate.ps1`)*
-2. In your DNS provider for **`snowgate.dev`** (Cloudflare, Route53, Namecheap, etc.), add a `CNAME` record:
+1. Push to `main`: the included workflow deploys the folder as-is (no build step).
+   (`deploy_sol_snowgate.sh` / `.ps1` are one-time bootstrap scripts that create the GitHub repo with `gh repo create`; do not re-run them against the existing repo.)
+2. In the DNS for **`snowgate.dev`** (managed in Vercel), add a `CNAME` record:
    - **Type:** `CNAME`
    - **Name / Host:** `sol`
    - **Target:** `<your-github-username>.github.io` (if using Cloudflare, set Proxy status to **DNS Only** while GitHub provisions the Let's Encrypt TLS certificate, then you can toggle Proxy on).
